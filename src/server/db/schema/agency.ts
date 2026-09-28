@@ -30,9 +30,11 @@ export const ACTION_STATUSES = [
   "undone",
   "simulated",
   "blocked",
+  "superseded",
 ] as const
 
-export const TRIGGER_TYPES = ["chat", "email", "calendar", "cron", "system"] as const
+/** What started the action. "user" = a direct decision (approve, edit, undo) rather than the agent. */
+export const TRIGGER_TYPES = ["chat", "email", "calendar", "cron", "user", "system"] as const
 
 export const APPROVAL_DECISIONS = ["approved", "denied", "edited", "expired"] as const
 export const APPROVAL_CHANNELS = ["web", "push", "telegram", "email", "system"] as const

@@ -22,6 +22,13 @@
       "when": 1790365208730,
       "tag": "0002_actions_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1790607998775,
+      "tag": "0003_superseded_and_user_trigger",
+      "breakpoints": true
     }
   ]
 }

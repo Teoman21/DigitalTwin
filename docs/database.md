@@ -119,7 +119,7 @@ Cross-domain references (`source_ref`, `evidence_refs`) are stored as `{type, id
 
 - **Encrypted at the app level:** OAuth tokens, email bodies, memory statements, document chunks. The DB only sees ciphertext. Key comes from `ENCRYPTION_KEY`, and each row stores `key_version` for rotation.
 - **Tokens never leave the server** and are never passed to the LLM.
-- **Audit log is append-only:** the app's DB role has `INSERT`/`SELECT` only on `actions`.
+- **Audit log is append-only:** a trigger on `actions` rejects `DELETE` and any change to what was proposed and why; only lifecycle columns (status, result, error, undo, executed_at…) can be updated. It applies to every role, including the owner. Account deletion and retention jobs opt in with `SET LOCAL app.allow_audit_delete = 'on'`. See `drizzle/0002_actions_append_only.sql` and `docs/decisions.md` D-001.
 - **Row-Level Security** (optional, later): `user_id = current_setting('app.user_id')` on every table, as a safety net.
 - **Right to forget:** deleting a memory/contact also deletes its embeddings and derived rows. Only a tombstone is kept for audit.
 - **Retention jobs:** nightly cleanup based on user retention settings (e.g. drop email bodies after N days, keep metadata).

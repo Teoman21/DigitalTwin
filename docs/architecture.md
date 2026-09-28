@@ -198,9 +198,10 @@ approvals          id, action_id UNIQUE → actions, hook_token, expires_at,
 system_state       user_id PK, kill_switch bool, kill_switch_at   -- one row
 ```
 
-**Append-only is enforced with database roles:**
-- `app_rw` can do anything on normal tables.
-- On `actions` it gets `INSERT` + `SELECT` only, plus `UPDATE` limited to the `status/result/executed_at` columns through a column-level grant. It can never `DELETE`.
+**Append-only is enforced with a trigger** (`drizzle/0002_actions_append_only.sql`):
+- `DELETE` on `actions` is rejected, unless the transaction opts in with `SET LOCAL app.allow_audit_delete = 'on'` (account deletion, retention jobs).
+- `UPDATE` may only change lifecycle columns (`status`, `result`, `error`, `undo`, `undo_expires_at`, `workflow_run_id`, `executed_at`, `updated_at`).
+- A trigger was chosen over role grants because grants don't restrict the table owner, and on Neon the app and migrations often share the owner role. See `docs/decisions.md` D-001.
 
 **Tasks, chat, notifications**
 ```
